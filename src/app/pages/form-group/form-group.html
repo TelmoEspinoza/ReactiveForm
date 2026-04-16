@@ -1,0 +1,459 @@
+<div class="container py-4">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="fw-bold mb-1">Seller Registration</h2>
+    </div>
+
+    <!-- Desktop buttons (bind to form using form="sellerRegistrationForm") -->
+    <div class="d-none d-lg-flex gap-2">
+      <button type="submit" form="sellerRegistrationForm" class="btn btn-success" [disabled]="sellerRegistrationForm.invalid">
+        Submit Registration
+      </button>
+      <button type="button" class="btn btn-outline-primary" (click)="resetAll()">
+        Reset All
+      </button>
+    </div>
+  </div>
+
+  <form id="sellerRegistrationForm" [formGroup]="sellerRegistrationForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="row g-3 align-items-start">
+
+      <div class="col-12 col-lg-8">
+
+        <!-- SECTION 1: BUSINESS DETAILS -->
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Business Details</span>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="resetSection('businessDetails')">
+              Reset Section
+            </button>
+          </div>
+
+          <div class="card-body" formGroupName="businessDetails">
+
+            <!-- Section-level messages -->
+            @if (businessDetailsGroup.touched && businessDetailsGroup.errors?.['storeNameShouldDifferFromLegalName']) {
+              <div class="alert alert-warning py-2 mb-3">
+                Store Display Name should be different from Legal Name.
+              </div>
+            }
+
+            @if (businessDetailsGroup.touched && businessDetailsGroup.errors?.['companyNameMustLookRegistered']) {
+              <div class="alert alert-warning py-2 mb-3">
+                For Company type, Legal Name should include something like <b>Pvt</b>, <b>Ltd</b>, or <b>LLP</b>.
+              </div>
+            }
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Business Type</label>
+                <select class="form-select" formControlName="businessType"
+                        [class.is-invalid]="businessDetailsGroup.get('businessType')?.touched && businessDetailsGroup.get('businessType')?.invalid">
+                  @for (type of businessTypeOptions; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+                @if (businessDetailsGroup.get('businessType')?.touched && businessDetailsGroup.get('businessType')?.invalid) {
+                  <div class="invalid-feedback d-block">Business Type is required.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Category</label>
+                <select class="form-select" formControlName="sellingCategory"
+                        [class.is-invalid]="businessDetailsGroup.get('sellingCategory')?.touched && businessDetailsGroup.get('sellingCategory')?.invalid">
+                  <option value="">-- Select --</option>
+                  @for (category of categoryOptions; track category) {
+                    <option [value]="category">{{ category }}</option>
+                  }
+                </select>
+                @if (businessDetailsGroup.get('sellingCategory')?.touched && businessDetailsGroup.get('sellingCategory')?.invalid) {
+                  <div class="invalid-feedback d-block">Category is required.</div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Legal Name</label>
+                <input class="form-control" formControlName="legalBusinessName"
+                       placeholder="As per PAN/GST/Company registration"
+                       [class.is-invalid]="businessDetailsGroup.get('legalBusinessName')?.touched && businessDetailsGroup.get('legalBusinessName')?.invalid" />
+                @if (businessDetailsGroup.get('legalBusinessName')?.touched && businessDetailsGroup.get('legalBusinessName')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (businessDetailsGroup.get('legalBusinessName')?.errors?.['required']) { <div>Legal Name is required.</div> }
+                    @if (businessDetailsGroup.get('legalBusinessName')?.errors?.['minlength']) { <div>Minimum 3 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Store Display Name</label>
+                <input class="form-control" formControlName="storeDisplayName"
+                       placeholder="This name will be visible to customers"
+                       [class.is-invalid]="businessDetailsGroup.get('storeDisplayName')?.touched && businessDetailsGroup.get('storeDisplayName')?.invalid" />
+                @if (businessDetailsGroup.get('storeDisplayName')?.touched && businessDetailsGroup.get('storeDisplayName')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (businessDetailsGroup.get('storeDisplayName')?.errors?.['required']) { <div>Store Display Name is required.</div> }
+                    @if (businessDetailsGroup.get('storeDisplayName')?.errors?.['minlength']) { <div>Minimum 3 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">
+                  GSTIN <span class="text-muted">(Required for Proprietorship/Company)</span>
+                </label>
+                <input class="form-control" formControlName="gstin" placeholder="22AAAAA0000A1Z5"
+                       [class.is-invalid]="businessDetailsGroup.get('gstin')?.touched && businessDetailsGroup.get('gstin')?.invalid" />
+                @if (businessDetailsGroup.get('gstin')?.touched && businessDetailsGroup.get('gstin')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (businessDetailsGroup.get('gstin')?.errors?.['required']) { <div>GSTIN is required for this Business Type.</div> }
+                    @if (businessDetailsGroup.get('gstin')?.errors?.['pattern']) { <div>Enter a valid GSTIN format.</div> }
+                  </div>
+                }
+
+                <div class="form-text">
+                  GSTIN becomes mandatory based on selected Business Type (this is a common marketplace rule).
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: KYC -->
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">KYC Verification</span>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="resetSection('kycDetails')">
+              Reset Section
+            </button>
+          </div>
+
+          <div class="card-body" formGroupName="kycDetails">
+
+            @if (kycDetailsGroup.touched && kycDetailsGroup.errors?.['panMustBeValidBeforeConsent']) {
+              <div class="alert alert-danger py-2 mb-3">
+                Please enter a valid PAN before giving KYC consent.
+              </div>
+            }
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">PAN</label>
+                <input class="form-control" formControlName="panNumber" placeholder="ABCDE1234F"
+                       [class.is-invalid]="kycDetailsGroup.get('panNumber')?.touched && kycDetailsGroup.get('panNumber')?.invalid" />
+                @if (kycDetailsGroup.get('panNumber')?.touched && kycDetailsGroup.get('panNumber')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (kycDetailsGroup.get('panNumber')?.errors?.['required']) { <div>PAN is required.</div> }
+                    @if (kycDetailsGroup.get('panNumber')?.errors?.['pattern']) { <div>Enter valid PAN format (e.g., ABCDE1234F).</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Aadhaar (Last 4 digits)</label>
+                <input class="form-control" formControlName="aadhaarLast4Digits" placeholder="1234"
+                       [class.is-invalid]="kycDetailsGroup.get('aadhaarLast4Digits')?.touched && kycDetailsGroup.get('aadhaarLast4Digits')?.invalid" />
+                @if (kycDetailsGroup.get('aadhaarLast4Digits')?.touched && kycDetailsGroup.get('aadhaarLast4Digits')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (kycDetailsGroup.get('aadhaarLast4Digits')?.errors?.['required']) { <div>Last 4 digits are required.</div> }
+                    @if (kycDetailsGroup.get('aadhaarLast4Digits')?.errors?.['pattern']) { <div>Enter exactly 4 digits.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="isKycConsentGiven" formControlName="isKycConsentGiven"
+                         [class.is-invalid]="kycDetailsGroup.get('isKycConsentGiven')?.touched && kycDetailsGroup.get('isKycConsentGiven')?.invalid" />
+                  <label class="form-check-label" for="isKycConsentGiven">
+                    I consent to KYC verification and data usage for onboarding.
+                  </label>
+                </div>
+                @if (kycDetailsGroup.get('isKycConsentGiven')?.touched && kycDetailsGroup.get('isKycConsentGiven')?.invalid) {
+                  <div class="text-danger small mt-1">Consent is required.</div>
+                }
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2 mt-3 mb-0">
+              Tip: Keep PAN details exactly as per official records to avoid verification failures.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: BANK & PAYOUT -->
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Bank & Payout</span>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="resetSection('bankPayoutDetails')">
+              Reset Section
+            </button>
+          </div>
+
+          <div class="card-body" formGroupName="bankPayoutDetails">
+
+            @if (bankPayoutDetailsGroup.touched && bankPayoutDetailsGroup.errors?.['bankAccountNumbersDoNotMatch']) {
+              <div class="alert alert-danger py-2 mb-3">
+                Account Number and Confirm Account Number must match.
+              </div>
+            }
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Account Holder Name</label>
+                <input class="form-control" formControlName="bankAccountHolderName" placeholder="As per bank passbook"
+                       [class.is-invalid]="bankPayoutDetailsGroup.get('bankAccountHolderName')?.touched && bankPayoutDetailsGroup.get('bankAccountHolderName')?.invalid" />
+                @if (bankPayoutDetailsGroup.get('bankAccountHolderName')?.touched && bankPayoutDetailsGroup.get('bankAccountHolderName')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (bankPayoutDetailsGroup.get('bankAccountHolderName')?.errors?.['required']) { <div>Account Holder Name is required.</div> }
+                    @if (bankPayoutDetailsGroup.get('bankAccountHolderName')?.errors?.['minlength']) { <div>Minimum 3 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Account Number</label>
+                <input class="form-control" formControlName="bankAccountNumber" placeholder="9 to 18 digits"
+                       [class.is-invalid]="bankPayoutDetailsGroup.get('bankAccountNumber')?.touched && bankPayoutDetailsGroup.get('bankAccountNumber')?.invalid" />
+                @if (bankPayoutDetailsGroup.get('bankAccountNumber')?.touched && bankPayoutDetailsGroup.get('bankAccountNumber')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (bankPayoutDetailsGroup.get('bankAccountNumber')?.errors?.['required']) { <div>Account Number is required.</div> }
+                    @if (bankPayoutDetailsGroup.get('bankAccountNumber')?.errors?.['pattern']) { <div>Enter 9 to 18 digits.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Confirm Account Number</label>
+                <input class="form-control" formControlName="confirmBankAccountNumber" placeholder="Re-enter account number"
+                       [class.is-invalid]="bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.touched && bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.invalid" />
+                @if (bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.touched && bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.errors?.['required']) { <div>Confirm Account Number is required.</div> }
+                    @if (bankPayoutDetailsGroup.get('confirmBankAccountNumber')?.errors?.['pattern']) { <div>Enter 9 to 18 digits.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">IFSC</label>
+                <input class="form-control" formControlName="ifscCode" placeholder="HDFC0001234"
+                       [class.is-invalid]="bankPayoutDetailsGroup.get('ifscCode')?.touched && bankPayoutDetailsGroup.get('ifscCode')?.invalid" />
+                @if (bankPayoutDetailsGroup.get('ifscCode')?.touched && bankPayoutDetailsGroup.get('ifscCode')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (bankPayoutDetailsGroup.get('ifscCode')?.errors?.['required']) { <div>IFSC is required.</div> }
+                    @if (bankPayoutDetailsGroup.get('ifscCode')?.errors?.['pattern']) { <div>Enter valid IFSC format.</div> }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2 mt-3 mb-0">
+              Tip: Use a bank account in your business/legal name for faster payout verification.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: PICKUP ADDRESS -->
+        <div class="card shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Pickup Address</span>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="resetSection('pickupAddressDetails')">
+              Reset Section
+            </button>
+          </div>
+
+          <div class="card-body" formGroupName="pickupAddressDetails">
+
+            @if (pickupAddressDetailsGroup.touched && pickupAddressDetailsGroup.errors?.['pickupPincodeStateMismatch']) {
+              <div class="alert alert-warning py-2 mb-3">
+                Pincode starting with <b>75</b>/<b>76</b> usually belongs to <b>Odisha</b>. Please verify State.
+              </div>
+            }
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Address Line 1</label>
+                <input class="form-control" formControlName="pickupAddressLine1" placeholder="House/Building, Street, Area"
+                       [class.is-invalid]="pickupAddressDetailsGroup.get('pickupAddressLine1')?.touched && pickupAddressDetailsGroup.get('pickupAddressLine1')?.invalid" />
+                @if (pickupAddressDetailsGroup.get('pickupAddressLine1')?.touched && pickupAddressDetailsGroup.get('pickupAddressLine1')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (pickupAddressDetailsGroup.get('pickupAddressLine1')?.errors?.['required']) { <div>Address Line 1 is required.</div> }
+                    @if (pickupAddressDetailsGroup.get('pickupAddressLine1')?.errors?.['minlength']) { <div>Minimum 5 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">City</label>
+                <input class="form-control" formControlName="pickupCity" placeholder="City"
+                       [class.is-invalid]="pickupAddressDetailsGroup.get('pickupCity')?.touched && pickupAddressDetailsGroup.get('pickupCity')?.invalid" />
+                @if (pickupAddressDetailsGroup.get('pickupCity')?.touched && pickupAddressDetailsGroup.get('pickupCity')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (pickupAddressDetailsGroup.get('pickupCity')?.errors?.['required']) { <div>City is required.</div> }
+                    @if (pickupAddressDetailsGroup.get('pickupCity')?.errors?.['minlength']) { <div>Minimum 2 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">State</label>
+                <input class="form-control" formControlName="pickupState" placeholder="State"
+                       [class.is-invalid]="pickupAddressDetailsGroup.get('pickupState')?.touched && pickupAddressDetailsGroup.get('pickupState')?.invalid" />
+                @if (pickupAddressDetailsGroup.get('pickupState')?.touched && pickupAddressDetailsGroup.get('pickupState')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (pickupAddressDetailsGroup.get('pickupState')?.errors?.['required']) { <div>State is required.</div> }
+                    @if (pickupAddressDetailsGroup.get('pickupState')?.errors?.['minlength']) { <div>Minimum 2 characters.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label">Pincode</label>
+                <input class="form-control" formControlName="pickupPincode" placeholder="6-digit pincode"
+                       [class.is-invalid]="pickupAddressDetailsGroup.get('pickupPincode')?.touched && pickupAddressDetailsGroup.get('pickupPincode')?.invalid" />
+                @if (pickupAddressDetailsGroup.get('pickupPincode')?.touched && pickupAddressDetailsGroup.get('pickupPincode')?.invalid) {
+                  <div class="invalid-feedback d-block">
+                    @if (pickupAddressDetailsGroup.get('pickupPincode')?.errors?.['required']) { <div>Pincode is required.</div> }
+                    @if (pickupAddressDetailsGroup.get('pickupPincode')?.errors?.['pattern']) { <div>Pincode must be 6 digits.</div> }
+                  </div>
+                }
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="isPickupConsentGiven" formControlName="isPickupConsentGiven"
+                         [class.is-invalid]="pickupAddressDetailsGroup.get('isPickupConsentGiven')?.touched && pickupAddressDetailsGroup.get('isPickupConsentGiven')?.invalid" />
+                  <label class="form-check-label" for="isPickupConsentGiven">
+                    I confirm this pickup address is correct for courier pickups.
+                  </label>
+                </div>
+
+                @if (pickupAddressDetailsGroup.get('isPickupConsentGiven')?.touched && pickupAddressDetailsGroup.get('isPickupConsentGiven')?.invalid) {
+                  <div class="text-danger small mt-1">Pickup consent is required.</div>
+                }
+              </div>
+            </div>
+
+            <div class="alert alert-info py-2 mt-3 mb-0">
+              Tip: Use an address where someone is available during courier pickup hours.
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile BUTTONS -->
+        <div class="d-flex justify-content-end gap-2 mt-3 d-lg-none">
+          <button type="submit" class="btn btn-success" [disabled]="sellerRegistrationForm.invalid">
+            Submit Registration
+          </button>
+          <button type="button" class="btn btn-outline-primary" (click)="sellerRegistrationForm.reset(); submittedSellerData=null;">
+            Reset All
+          </button>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: PROGRESS + HELP -->
+      <div class="col-12 col-lg-4">
+        <div class="sticky-top pt-2">
+
+          <!-- PROGRESS -->
+          <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">Progress</div>
+            <div class="card-body">
+              <p class="small text-muted mb-3">
+                Complete all sections to submit your seller account.
+              </p>
+
+              <div class="list-group list-group-flush">
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <span>Business Details</span>
+                  <span class="badge"
+                        [class.text-bg-success]="businessDetailsGroup.valid"
+                        [class.text-bg-secondary]="!businessDetailsGroup.valid">
+                    {{ businessDetailsGroup.valid ? 'Done' : 'Pending' }}
+                  </span>
+                </div>
+
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <span>KYC Verification</span>
+                  <span class="badge"
+                        [class.text-bg-success]="kycDetailsGroup.valid"
+                        [class.text-bg-secondary]="!kycDetailsGroup.valid">
+                    {{ kycDetailsGroup.valid ? 'Done' : 'Pending' }}
+                  </span>
+                </div>
+
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <span>Bank & Payout</span>
+                  <span class="badge"
+                        [class.text-bg-success]="bankPayoutDetailsGroup.valid"
+                        [class.text-bg-secondary]="!bankPayoutDetailsGroup.valid">
+                    {{ bankPayoutDetailsGroup.valid ? 'Done' : 'Pending' }}
+                  </span>
+                </div>
+
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <span>Pickup Address</span>
+                  <span class="badge"
+                        [class.text-bg-success]="pickupAddressDetailsGroup.valid"
+                        [class.text-bg-secondary]="!pickupAddressDetailsGroup.valid">
+                    {{ pickupAddressDetailsGroup.valid ? 'Done' : 'Pending' }}
+                  </span>
+                </div>
+              </div>
+
+              <hr class="my-3">
+
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="businessDetailsGroup.markAllAsTouched()">
+                  Validate Business
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="kycDetailsGroup.markAllAsTouched()">
+                  Validate KYC
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="bankPayoutDetailsGroup.markAllAsTouched()">
+                  Validate Bank
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="pickupAddressDetailsGroup.markAllAsTouched()">
+                  Validate Pickup
+                </button>
+              </div>
+
+              <div class="alert alert-info py-2 mt-3 mb-0">
+                Tip: Fill section-by-section. Use “Reset Section” if needed.
+              </div>
+            </div>
+          </div>
+
+          <!-- HELP -->
+          <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Need Help?</div>
+            <div class="card-body">
+              <ul class="small mb-0">
+                <li class="mb-2">Use your legal name as per PAN/GST registration.</li>
+                <li class="mb-2">Bank details must match exactly to avoid payout holds.</li>
+                <li class="mb-0">Pickup address should be reachable during courier pickup hours.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+  <!-- SUBMITTED DATA -->
+  @if (submittedSellerData) {
+    <div class="card shadow-sm mt-4">
+      <div class="card-header bg-white fw-semibold">Submitted Data</div>
+      <div class="card-body">
+        <pre class="mb-0">{{ submittedSellerData | json }}</pre>
+      </div>
+    </div>
+  }
+</div>

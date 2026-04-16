@@ -1,0 +1,340 @@
+<div class="container-fluid min-vh-100 d-flex justify-content-center align-items-start py-4">
+  <div class="container">
+
+    <div class="text-center mb-2">
+      <h4 class="fw-bold mb-0">Employee Registration</h4>
+      <small class="text-muted">
+        Reactive Form using FormGroup & FormArray
+      </small>
+    </div>
+
+    <div class="card shadow border-0">
+      <div class="card-body p-3">
+
+        <!--
+          [formGroup] binds the HTML <form> to the root FormGroup (employeeRegistrationForm).
+          (ngSubmit) calls component method when user submits the form.
+          novalidate: Do not run the browser’s built-in HTML5 validation.
+        -->
+        <form [formGroup]="employeeRegistrationForm"
+              (ngSubmit)="onSubmitEmployeeForm()"
+              novalidate>
+
+          <!-- BASIC INFO (FormGroup)
+               formGroupName binds this block to employeeBasicInformation FormGroup.
+               formControlName binds each input to a FormControl inside that FormGroup. -->
+          <div class="mb-3">
+            <h6 class="fw-semibold border-bottom pb-1 mb-2">
+              Basic Information
+            </h6>
+
+            <div formGroupName="employeeBasicInformation" class="row g-2">
+
+              <!-- First Name -->
+              <div class="col-md-3">
+                <label class="form-label small">First Name</label>
+
+                <input class="form-control form-control-sm"
+                       formControlName="firstName"
+                       placeholder="First Name"
+                       [class.is-invalid]="showError(employeeRegistrationForm.get('employeeBasicInformation.firstName'))" />
+
+                <!-- Show validation messages only when showError(...) is true -->
+                @if (showError(employeeRegistrationForm.get('employeeBasicInformation.firstName'))) {
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.firstName')?.errors?.['required']) {
+                    <div class="invalid-feedback d-block small">First Name is required.</div>
+                  }
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.firstName')?.errors?.['minlength']) {
+                    <div class="invalid-feedback d-block small">Minimum 2 characters required.</div>
+                  }
+                }
+              </div>
+
+              <!-- Last Name -->
+              <div class="col-md-3">
+                <label class="form-label small">Last Name</label>
+
+                <input class="form-control form-control-sm"
+                       formControlName="lastName"
+                       placeholder="Last Name"
+                       [class.is-invalid]="showError(employeeRegistrationForm.get('employeeBasicInformation.lastName'))" />
+
+                @if (showError(employeeRegistrationForm.get('employeeBasicInformation.lastName'))) {
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.lastName')?.errors?.['required']) {
+                    <div class="invalid-feedback d-block small">Last Name is required.</div>
+                  }
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.lastName')?.errors?.['minlength']) {
+                    <div class="invalid-feedback d-block small">Minimum 2 characters required.</div>
+                  }
+                }
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-3">
+                <label class="form-label small">Email</label>
+
+                <input class="form-control form-control-sm"
+                       formControlName="email"
+                       placeholder="Email"
+                       [class.is-invalid]="showError(employeeRegistrationForm.get('employeeBasicInformation.email'))" />
+
+                @if (showError(employeeRegistrationForm.get('employeeBasicInformation.email'))) {
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.email')?.errors?.['required']) {
+                    <div class="invalid-feedback d-block small">Email is required.</div>
+                  }
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.email')?.errors?.['email']) {
+                    <div class="invalid-feedback d-block small">Enter a valid email.</div>
+                  }
+                }
+              </div>
+
+              <!-- Mobile -->
+              <div class="col-md-3">
+                <label class="form-label small">Mobile</label>
+
+                <input class="form-control form-control-sm"
+                       formControlName="mobile"
+                       placeholder="10 digit mobile"
+                       [class.is-invalid]="showError(employeeRegistrationForm.get('employeeBasicInformation.mobile'))" />
+
+                @if (showError(employeeRegistrationForm.get('employeeBasicInformation.mobile'))) {
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.mobile')?.errors?.['required']) {
+                    <div class="invalid-feedback d-block small">Mobile is required.</div>
+                  }
+                  @if (employeeRegistrationForm.get('employeeBasicInformation.mobile')?.errors?.['pattern']) {
+                    <div class="invalid-feedback d-block small">Mobile must be 10 digits.</div>
+                  }
+                }
+              </div>
+
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-semibold mb-0">Skills</h6>
+
+              <!-- Calls component method to push a new FormControl into the FormArray -->
+              <button type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="addEmployeeSkill()">
+                + Skill
+              </button>
+            </div>
+
+        <!--  SKILLS (FormArray of FormControl)
+            - formArrayName binds this block to employeeSkills FormArray
+            - Each skill is a FormControl (string)
+            - @for loops over controls.
+            - @for renders controls dynamically
+            - [formControlName] uses index ($index) to bind each input to a FormControl inside FormArray -->
+            <div formArrayName="employeeSkills" class="row g-2">
+              @for (skillControl of employeeSkillsFormArray.controls; track $index) {
+                <div class="col-md-4">
+                  <label class="form-label small">Skill {{ $index + 1 }}</label>
+
+                  <div class="input-group input-group-sm">
+                    <input class="form-control"
+                           [formControlName]="$index"
+                           placeholder="Angular"
+                           [class.is-invalid]="showError(skillControl)" />
+
+                    <!-- Removes the FormControl at the given index from the FormArray -->
+                    <button type="button"
+                            class="btn btn-outline-danger"
+                            title="Remove Skill"
+                            (click)="removeEmployeeSkill($index)"
+                            [disabled]="employeeSkillsFormArray.length === 1">
+                      ✕
+                    </button>
+                  </div>
+
+                  @if (showError(skillControl)) {
+                    @if (skillControl.errors?.['required']) {
+                      <div class="invalid-feedback d-block small">Skill is required.</div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+
+            @if (employeeSkillsFormArray.length === 1) {
+              <div class="text-muted small mt-1">Minimum 1 skill is required (Remove disabled).</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-semibold mb-0">Addresses</h6>
+
+              <!-- Calls component method to push a new Address FormGroup into the FormArray -->
+              <button type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="addEmployeeAddress()">
+                + Address
+              </button>
+            </div>
+
+            <!-- ADDRESSES (FormArray of FormGroup)
+               formArrayName binds this block to employeeAddresses FormArray.
+               @for loops over address FormGroups.
+               [formGroupName]="$index" binds the block to the FormGroup at that index.
+               formControlName binds fields inside that address FormGroup. -->
+            <div formArrayName="employeeAddresses" class="row g-2">
+              @for (addressGroup of employeeAddressesFormArray.controls; track $index) {
+
+                <div class="col-md-6">
+                  <div class="border rounded p-2" [formGroupName]="$index">
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <small class="fw-semibold">
+                        Address {{ $index + 1 }}
+                      </small>
+
+                      <!-- Removes the FormGroup at the given index from the FormArray -->
+                      <button type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              title="Remove Address"
+                              (click)="removeEmployeeAddress($index)"
+                              [disabled]="employeeAddressesFormArray.length === 1">
+                        ✕
+                      </button>
+                    </div>
+
+                    <div class="row g-2">
+
+                      <!-- Address Type -->
+                      <div class="col-4">
+                        <select class="form-select form-select-sm"
+                                formControlName="addressType"
+                                [class.is-invalid]="showError(addressGroup.get('addressType'))">
+                          <option value="Home">Home</option>
+                          <option value="Office">Office</option>
+                          <option value="Other">Other</option>
+                        </select>
+
+                        @if (showError(addressGroup.get('addressType'))) {
+                          @if (addressGroup.get('addressType')?.errors?.['required']) {
+                            <div class="invalid-feedback d-block small">Type is required.</div>
+                          }
+                        }
+                      </div>
+
+                      <!-- Street -->
+                      <div class="col-8">
+                        <input class="form-control form-control-sm"
+                               formControlName="street"
+                               placeholder="Street"
+                               [class.is-invalid]="showError(addressGroup.get('street'))" />
+
+                        @if (showError(addressGroup.get('street'))) {
+                          @if (addressGroup.get('street')?.errors?.['required']) {
+                            <div class="invalid-feedback d-block small">Street is required.</div>
+                          }
+                        }
+                      </div>
+
+                      <!-- City -->
+                      <div class="col-4">
+                        <input class="form-control form-control-sm"
+                               formControlName="city"
+                               placeholder="City"
+                               [class.is-invalid]="showError(addressGroup.get('city'))" />
+
+                        @if (showError(addressGroup.get('city'))) {
+                          @if (addressGroup.get('city')?.errors?.['required']) {
+                            <div class="invalid-feedback d-block small">City is required.</div>
+                          }
+                        }
+                      </div>
+
+                      <!-- State -->
+                      <div class="col-4">
+                        <input class="form-control form-control-sm"
+                               formControlName="state"
+                               placeholder="State"
+                               [class.is-invalid]="showError(addressGroup.get('state'))" />
+
+                        @if (showError(addressGroup.get('state'))) {
+                          @if (addressGroup.get('state')?.errors?.['required']) {
+                            <div class="invalid-feedback d-block small">State is required.</div>
+                          }
+                        }
+                      </div>
+
+                      <!-- PIN -->
+                      <div class="col-4">
+                        <input class="form-control form-control-sm"
+                               formControlName="pinCode"
+                               placeholder="PIN"
+                               [class.is-invalid]="showError(addressGroup.get('pinCode'))" />
+
+                        @if (showError(addressGroup.get('pinCode'))) {
+                          @if (addressGroup.get('pinCode')?.errors?.['required']) {
+                            <div class="invalid-feedback d-block small">PIN is required.</div>
+                          }
+                          @if (addressGroup.get('pinCode')?.errors?.['pattern']) {
+                            <div class="invalid-feedback d-block small">PIN must be 6 digits.</div>
+                          }
+                        }
+                      </div>
+
+                      <!-- Primary -->
+                      <div class="col-12">
+                        <div class="form-check mt-1">
+                          <input class="form-check-input"
+                                 type="checkbox"
+                                 formControlName="isPrimary"
+                                 id="primary{{$index}}">
+                          <label class="form-check-label small" for="primary{{$index}}">
+                            Primary Address
+                          </label>
+                        </div>
+                      </div>
+
+                    </div>
+
+                  </div>
+                </div>
+
+              }
+            </div>
+
+            @if (employeeAddressesFormArray.length === 1) {
+              <div class="text-muted small mt-1">Minimum 1 address is required (Remove disabled).</div>
+            }
+          </div>
+
+          <!--  ACTION BUTTONS
+               - Submit triggers ngSubmit
+               - Reset calls component method to reset FormGroup and rebuild arrays -->
+          <div class="d-flex justify-content-end gap-2 border-top pt-2">
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="onResetEmployeeForm()">
+              Reset
+            </button>
+            <button type="submit"
+                    class="btn btn-sm btn-success px-4">
+              Submit
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- Demo output:
+      - Uses Angular Control Flow @if
+      - Shows JSON only after valid submit when submittedEmployeeData is set -->
+    @if (submittedEmployeeData) {
+      <div class="card mt-2">
+        <div class="card-body p-2">
+          <pre class="small mb-0">{{ submittedEmployeeData | json }}</pre>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

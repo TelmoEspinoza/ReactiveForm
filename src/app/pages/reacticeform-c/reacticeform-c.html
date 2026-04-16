@@ -1,0 +1,248 @@
+<div class="bg-light py-4">
+  <div class="container">
+
+    <!-- Page Title -->
+    <div class="text-center mb-3">
+      <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-11 col-xl-10">
+
+        <!-- Success Alert -->
+        @if (successMessage) {
+          <div class="alert alert-success alert-dismissible fade show shadow-sm py-2" role="alert">
+            <div class="d-flex align-items-center gap-2">
+              <div class="fw-semibold">Success!</div>
+              <div class="flex-grow-1">{{ successMessage }}</div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          </div>
+        }
+
+        <!-- Main Card -->
+        <div class="card border-0 shadow-lg">
+          <div class="card-body p-3 p-md-4">
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <h2 class="h6 fw-bold mb-0">Registration Form</h2>
+                <div class="text-muted small">Fields marked with <span class="text-danger fw-bold">*</span> are required.</div>
+              </div>
+            </div>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+              <div class="row g-3">
+
+                <!-- LEFT SECTION (3 Fields) -->
+                <div class="col-12 col-lg-6">
+                  <div class="border rounded-3 bg-white p-3 h-100">
+                    <div class="fw-semibold mb-2">Basic Details</div>
+
+                    <!-- Full Name -->
+                    <div class="mb-2">
+                      <label class="form-label small mb-1">
+                        Full Name <span class="text-danger">*</span>
+                      </label>
+
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        formControlName="fullName"
+                        placeholder="Enter full name"
+                        [class.is-invalid]="fullName?.touched && fullName?.invalid"
+                      />
+
+                      @if (fullName?.touched && fullName?.invalid) {
+                        <div class="invalid-feedback d-block">
+                          @if (fullName?.errors?.['required']) {
+                            <div>Full Name is required.</div>
+                          }
+                          @if (fullName?.errors?.['minlength']) {
+                            <div>Minimum 3 characters required.</div>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-2">
+                      <label class="form-label small mb-1">
+                        Email <span class="text-danger">*</span>
+                      </label>
+
+                      <input
+                        type="email"
+                        class="form-control form-control-sm"
+                        formControlName="email"
+                        placeholder="Enter email"
+                        [class.is-invalid]="email?.touched && email?.invalid"
+                      />
+
+                      @if (email?.touched && email?.invalid) {
+                        <div class="invalid-feedback d-block">
+                          @if (email?.errors?.['required']) {
+                            <div>Email is required.</div>
+                          }
+                          @if (email?.errors?.['email']) {
+                            <div>Enter a valid email.</div>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Account Type -->
+                    <div>
+                      <label class="form-label small mb-1">
+                        Account Type <span class="text-danger">*</span>
+                      </label>
+
+                      <select
+                        class="form-select form-select-sm"
+                        formControlName="accountType"
+                        (change)="onAccountTypeChange()">
+                        <option value="Personal">Personal</option>
+                        <option value="Business">Business</option>
+                      </select>
+
+                      <div class="form-text small">
+                        Choose <strong>Business</strong> to enter GST.
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <!-- RIGHT SECTION (3 Fields) -->
+                <div class="col-12 col-lg-6">
+                  <div class="border rounded-3 bg-white p-3 h-100">
+                    <div class="fw-semibold mb-2">Security & GST</div>
+
+                    <!-- Password -->
+                    <div class="mb-2">
+                      <label class="form-label small mb-1">
+                        Password <span class="text-danger">*</span>
+                      </label>
+
+                      <input
+                        type="password"
+                        class="form-control form-control-sm"
+                        formControlName="password"
+                        placeholder="Enter strong password"
+                        [class.is-invalid]="password?.touched && password?.invalid"
+                      />
+
+                      @if (password?.touched && password?.invalid) {
+                        <div class="invalid-feedback d-block">
+                          @if (password?.errors?.['required']) {
+                            <div>Password is required.</div>
+                          }
+                          @if (password?.errors?.['pattern']) {
+                            <div>Password must include uppercase, lowercase, number, special character (min 8).</div>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-2">
+                      <label class="form-label small mb-1">
+                        Confirm Password <span class="text-danger">*</span>
+                      </label>
+
+                      <input
+                        type="password"
+                        class="form-control form-control-sm"
+                        formControlName="confirmPassword"
+                        placeholder="Re-enter password"
+                        [class.is-invalid]="
+                          (confirmPassword?.touched && confirmPassword?.invalid) ||
+                          (registerForm.touched && registerForm.errors?.['passwordMismatch'])
+                        "
+                      />
+
+                      @if (confirmPassword?.touched && confirmPassword?.invalid) {
+                        <div class="invalid-feedback d-block">
+                          @if (confirmPassword?.errors?.['required']) {
+                            <div>Confirm Password is required.</div>
+                          }
+                        </div>
+                      }
+
+                      @if (registerForm.touched && registerForm.errors?.['passwordMismatch']) {
+                        <div class="text-danger small mt-1">
+                          Password and Confirm Password must match.
+                        </div>
+                      }
+                    </div>
+
+                    <!-- GST Number -->
+                    <div>
+                      <label class="form-label small mb-1">
+                        GST Number <span class="text-muted">(Business only)</span>
+                      </label>
+
+                      <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        formControlName="gstNumber"
+                        placeholder="15-character GST"
+                        [class.is-invalid]="gstNumber?.touched && gstNumber?.invalid"
+                      />
+
+                      @if (gstNumber?.touched && gstNumber?.invalid) {
+                        <div class="invalid-feedback d-block">
+                          @if (gstNumber?.errors?.['required']) {
+                            <div>GST is required for Business account.</div>
+                          }
+                          @if (gstNumber?.errors?.['minlength'] || gstNumber?.errors?.['maxlength']) {
+                            <div>GST must be exactly 15 characters.</div>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex flex-column flex-sm-row gap-2 justify-content-end mt-3">
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="registerForm.reset({ accountType: 'Personal' })">
+                  Reset
+                </button>
+
+                <button type="submit" class="btn btn-primary px-4">
+                  Submit
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+        <!-- Submitted Output -->
+        @if (submittedData) {
+          <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-semibold">Submitted Data</div>
+                <span class="badge text-bg-success">Valid</span>
+              </div>
+              <pre class="bg-light p-2 rounded mb-0 small">{{ submittedData | json }}</pre>
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+
+  </div>
+</div>
